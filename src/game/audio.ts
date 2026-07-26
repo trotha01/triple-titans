@@ -3,6 +3,11 @@
    real time. Pop, 126 BPM, A major, vi–IV–I–V (F#m D A E).
    ===================================================================== */
 
+/** iOS 16.4+ exposes navigator.audioSession; not yet in lib.dom.d.ts. */
+interface AudioSessionCapableNavigator extends Navigator {
+  audioSession?: { type: string };
+}
+
 export class AudioEngine {
   readonly ctx: AudioContext;
   readonly master: GainNode;
@@ -13,6 +18,12 @@ export class AudioEngine {
   private readonly noiseBuf: AudioBuffer;
 
   constructor() {
+    /* On iOS the physical ring/silent switch mutes Web Audio under the default
+       'auto' session. 'playback' opts into media behaviour so the game is
+       audible with the switch flipped to silent. */
+    const nav = navigator as AudioSessionCapableNavigator;
+    if (nav.audioSession) nav.audioSession.type = 'playback';
+
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     this.ctx = new Ctx();
     const comp = this.ctx.createDynamicsCompressor();
