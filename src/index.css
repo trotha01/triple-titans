@@ -168,19 +168,22 @@ body,
 }
 
 /* ---------- lanes ---------- */
-/* Visual only — input lives on the titan pads at the bottom. */
 .lane {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 133.33px;
+  cursor: pointer;
+  /* not inherited, so the global rule on <html> does not reach here; without
+     it iOS can claim the tap as a pan gesture */
+  touch-action: none;
 }
 .lane .col {
   position: absolute;
   left: 8px;
   right: 8px;
   top: 0;
-  height: 410px;
+  bottom: 0;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.07);
   border: 2px solid rgba(255, 255, 255, 0.13);
@@ -253,17 +256,14 @@ body,
 }
 
 /* ---------- titans ---------- */
-/* The three titans are the play buttons: big thumb-sized pads along the
-   bottom, sitting on the hit line. */
+/* Wrapper that carries the press animation. Input lives on the lanes, so this
+   must never intercept a tap; the lane handler toggles `.pressed` on it. */
 .titanpad {
   position: absolute;
   bottom: 0;
   width: 130px;
   height: 160px;
-  cursor: pointer;
-  /* not inherited, so the global rule on <html> does not reach here; without
-     it iOS can claim the tap as a pan gesture */
-  touch-action: none;
+  pointer-events: none;
   transition: transform 0.05s ease-out;
 }
 .titanpad.pressed {

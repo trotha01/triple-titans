@@ -4,6 +4,13 @@ import { StoreFront } from './StoreFront';
 import { Clouds } from './Clouds';
 import { GameEngine, LANE_X, type GameResults } from './engine';
 
+const LANES_TOP = 58; // clears the HUD
+const STOREFRONT_TOP = 496;
+const STOREFRONT_H = 215;
+const GROUND_H = 52; // the grey pavement strip at the very bottom
+/** Lanes stop where the grey pavement begins, so they finish flush with the store. */
+const LANES_H = STOREFRONT_TOP + STOREFRONT_H - GROUND_H - LANES_TOP;
+
 export interface GameScreenHandle {
   start: () => void;
   tap: (lane: number) => void;
@@ -71,7 +78,7 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
 
       <div className="absolute left-0 bottom-0" style={{ width: 400, height: 64 }} ref={crowdRef} />
 
-      <div className="absolute left-0" style={{ top: 352, width: 400, height: 160 }}>
+      <div className="absolute left-0" style={{ top: 352, width: 400, height: 160, pointerEvents: 'none' }}>
         {TITANS.map((t, i) => (
           <div
             key={t.name}
@@ -80,28 +87,6 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
             }}
             className="titanpad"
             style={{ left: LANE_X[i] - 65 }}
-            aria-label={`Tap ${t.name}`}
-            /* The titans are the play buttons. Touch goes through touchstart
-               (iOS drops pointerdown on plain divs); pointer events cover
-               mouse/pen only, so one tap can never fire both paths. */
-            onTouchStart={(e) => {
-              e.preventDefault();
-              press(i);
-              engineRef.current?.tap(i);
-            }}
-            onTouchEnd={() => release(i)}
-            onTouchCancel={() => release(i)}
-            onPointerDown={(e) => {
-              if (e.pointerType === 'touch') return;
-              e.preventDefault();
-              press(i);
-              engineRef.current?.tap(i);
-            }}
-            onPointerUp={(e) => {
-              if (e.pointerType === 'touch') return;
-              release(i);
-            }}
-            onPointerLeave={() => release(i)}
           >
             <div
               ref={(el) => {
@@ -124,11 +109,11 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
         ))}
       </div>
 
-      {/* Purely visual now — the titan pads below take all input, so this must
-          not intercept taps aimed at them. */}
-      <div className="absolute left-0 pointer-events-none" style={{ top: 58, width: 400, height: 452 }} ref={lanesRef}>
+      {/* Runs from below the HUD down to the top of the grey pavement
+          (stage y 58 → 659), so the columns finish flush with the storefront. */}
+      <div className="absolute left-0" style={{ top: LANES_TOP, width: 400, height: LANES_H }} ref={lanesRef}>
         <div id="hitline" />
-        {TITANS.map((_, i) => (
+        {TITANS.map((t, i) => (
           <div
             key={i}
             ref={(el) => {
@@ -136,6 +121,28 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
             }}
             className="lane"
             style={{ left: i * 133.33 }}
+            aria-label={`Tap ${t.name}`}
+            /* Touch goes through touchstart — iOS Safari drops pointerdown on
+               plain divs. Pointer events cover mouse/pen only, so a single tap
+               can never fire both paths. */
+            onTouchStart={(e) => {
+              e.preventDefault();
+              press(i);
+              engineRef.current?.tap(i);
+            }}
+            onTouchEnd={() => release(i)}
+            onTouchCancel={() => release(i)}
+            onPointerDown={(e) => {
+              if (e.pointerType === 'touch') return;
+              e.preventDefault();
+              press(i);
+              engineRef.current?.tap(i);
+            }}
+            onPointerUp={(e) => {
+              if (e.pointerType === 'touch') return;
+              release(i);
+            }}
+            onPointerLeave={() => release(i)}
           >
             <div className="col" />
           </div>
