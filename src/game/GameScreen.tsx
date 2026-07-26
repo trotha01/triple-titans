@@ -108,7 +108,7 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
         ))}
       </div>
 
-      <div id="hypeglow" className="absolute inset-0 z-[4]" ref={hypeRef} style={{ opacity: 0 }} />
+      <div id="hypeglow" className="absolute inset-0 z-[4] pointer-events-none" ref={hypeRef} style={{ opacity: 0 }} />
 
       <div className="absolute left-0 top-0 z-[6] flex items-center gap-2 px-2.5 py-2" style={{ width: 400, height: 58 }}>
         <div className="meterwrap">
@@ -128,7 +128,7 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
       />
       <div
         id="banner"
-        className="disp absolute left-0 right-0 z-[7] text-center text-4xl"
+        className="disp absolute left-0 right-0 z-[7] text-center text-4xl pointer-events-none"
         style={{ top: 180, opacity: 0 }}
         ref={bannerRef}
       />
