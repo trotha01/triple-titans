@@ -1,0 +1,755 @@
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Triple Titans — Prototype</title>
+<style>
+  :root{
+    --sky-1:#7B45B8; --sky-2:#A672DA; --sky-3:#C9A3E8;
+    --ink:#17101F;
+    --coral:#E8483F; --coral-lt:#F47A6E;
+    --grass:#4FA83E; --grass-lt:#82CF5C;
+    --berry:#E4529B; --berry-lt:#F888BE;
+    --teal:#4E9C9C;
+    --gold:#F2B233; --gold-dk:#B87615;
+    --cream:#F6EDDD; --awning:#F2A3B3; --awning-dk:#D97086;
+    --play:#5CC63D; --play-dk:#2F7A1C;
+    --frame:#2A1A3A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0E0716;
+    font-family:'Trebuchet MS',Verdana,sans-serif;color:#fff;
+    user-select:none;-webkit-user-select:none;touch-action:none}
+  #fit{position:absolute;inset:0;overflow:hidden}
+  #stage{position:absolute;top:0;left:0;width:400px;height:711px;transform-origin:top left;
+    overflow:hidden;background:linear-gradient(180deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%)}
+  .disp{font-family:'Arial Black','Arial Bold',Gadget,sans-serif;letter-spacing:.5px}
+
+  /* ---------- sky ---------- */
+  .cloud{position:absolute;background:#F3E9FB;border-radius:100px;opacity:.92;
+    box-shadow:0 0 0 4px rgba(23,16,31,.15)}
+  .cloud:before,.cloud:after{content:'';position:absolute;background:#F3E9FB;border-radius:100px}
+  @keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(460px)}}
+
+  /* ---------- storefront ---------- */
+  #front{position:absolute;left:0;right:0;top:496px;height:215px}
+  .awning{position:absolute;left:-6px;right:-6px;top:0;height:44px;border-radius:0 0 14px 14px;
+    background:repeating-linear-gradient(90deg,var(--awning) 0 16px,var(--awning-dk) 16px 32px);
+    border:4px solid var(--ink);border-top:none}
+  .awning:after{content:'';position:absolute;left:0;right:0;bottom:-9px;height:12px;
+    background:radial-gradient(circle at 8px 0,var(--awning) 8px,transparent 8.5px) repeat-x;
+    background-size:16px 12px}
+  .signband{position:absolute;left:6px;right:6px;top:-34px;height:40px;background:var(--cream);
+    border:4px solid var(--ink);border-radius:20px/26px;display:flex;align-items:center;justify-content:center}
+  .signband span{font-size:19px;color:#E9628F;letter-spacing:2px;
+    text-shadow:0 0 0 #E9628F,1px 1px 0 #fff,-1px -1px 0 rgba(0,0,0,.12)}
+  .shopbody{position:absolute;left:0;right:0;top:44px;bottom:0;background:#CFE3DA;
+    border-top:4px solid var(--ink)}
+  .win{position:absolute;top:16px;width:118px;height:104px;background:linear-gradient(160deg,#BFDCD6,#8FBBBA);
+    border:4px solid var(--ink);border-radius:6px}
+  .win.l{left:14px} .win.r{right:14px}
+  .door{position:absolute;left:150px;top:12px;width:100px;height:118px;background:#E0543F;
+    border:4px solid var(--ink);border-radius:8px 8px 0 0}
+  .door:after{content:'';position:absolute;left:50%;top:26px;transform:translateX(-50%);
+    width:46px;height:46px;border:4px solid var(--ink);border-radius:50%;background:#F6EDDD}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:52px;background:#B9AFAE;border-top:4px solid var(--ink)}
+
+  /* ---------- lanes ---------- */
+  #lanes{position:absolute;left:0;top:58px;width:400px;height:452px}
+  .lane{position:absolute;top:0;bottom:0;width:133.33px;cursor:pointer}
+  .lane .col{position:absolute;left:8px;right:8px;top:0;height:410px;border-radius:14px;
+    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.13);transition:background .09s}
+  .lane.lit .col{background:rgba(255,255,255,.3)}
+  #hitline{position:absolute;left:6px;right:6px;top:400px;height:10px;border-radius:6px;
+    background:var(--cream);border:3px solid var(--ink);box-shadow:0 0 14px rgba(255,255,255,.55)}
+  .demon{position:absolute;left:0;top:0;width:96px;margin-left:-48px;will-change:transform}
+  .pop{position:absolute;font-size:15px;font-weight:bold;pointer-events:none;
+    text-shadow:2px 2px 0 var(--ink);animation:popup .62s ease-out forwards}
+  @keyframes popup{0%{transform:translate(-50%,0) scale(.6);opacity:0}
+    22%{transform:translate(-50%,-14px) scale(1.15);opacity:1}
+    100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
+  .spark{position:absolute;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);
+    pointer-events:none;animation:spark .6s ease-out forwards}
+  @keyframes spark{from{transform:translate(0,0) scale(1);opacity:1}
+    to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+  /* ---------- titans ---------- */
+  #titans{position:absolute;left:0;top:352px;width:400px;height:160px;pointer-events:none}
+  .titan{position:absolute;width:130px;bottom:0;transform-origin:50% 100%;transition:transform .1s}
+  .titan.hit{animation:bounce .26s ease-out}
+  @keyframes bounce{0%{transform:translateY(0) scale(1)}
+    35%{transform:translateY(-18px) scale(1.12,.92)}100%{transform:translateY(0) scale(1)}}
+  .titan.flat{filter:grayscale(.75) brightness(.72)}
+  .ring{position:absolute;left:50%;bottom:6px;width:120px;height:120px;margin-left:-60px;border-radius:50%;
+    border:5px solid #fff;opacity:0;pointer-events:none}
+  .ring.go{animation:ring .5s ease-out}
+  @keyframes ring{from{transform:scale(.4);opacity:.85}to{transform:scale(1.5);opacity:0}}
+
+  /* ---------- crowd ---------- */
+  #crowd{position:absolute;left:0;bottom:0;width:400px;height:64px;overflow:hidden;pointer-events:none}
+  .fan{position:absolute;bottom:-4px;width:40px;animation:bob 1s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;left:0;top:0;width:400px;height:58px;padding:8px 10px;
+    display:flex;align-items:center;gap:8px;z-index:6}
+  .meterwrap{flex:1;height:26px;background:rgba(23,16,31,.55);border:3px solid var(--ink);border-radius:14px;
+    overflow:hidden;position:relative}
+  #meter{position:absolute;inset:0;width:45%;border-radius:11px;
+    background:linear-gradient(90deg,#F2B233,#F0674F,#E4529B);transition:width .16s}
+  .meterwrap b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:11px;letter-spacing:2px;text-shadow:1px 1px 0 var(--ink)}
+  #score{font-size:19px;text-shadow:2px 2px 0 var(--ink);min-width:76px;text-align:right}
+  #combo{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:26px;z-index:5;
+    text-shadow:3px 3px 0 var(--ink);opacity:0;transition:opacity .2s}
+  #banner{position:absolute;left:0;right:0;top:180px;text-align:center;font-size:38px;z-index:7;
+    pointer-events:none;opacity:0;text-shadow:4px 4px 0 var(--ink)}
+  #banner.go{animation:bnr 1.5s ease-out}
+  @keyframes bnr{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.1)}
+    70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+  #hypeglow{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;transition:opacity .3s;
+    background:radial-gradient(circle at 50% 62%,rgba(255,220,80,.32),transparent 62%);
+    box-shadow:inset 0 0 70px rgba(255,180,60,.75)}
+
+  /* ---------- buttons / chips ---------- */
+  .chip{width:46px;height:46px;border-radius:12px;background:#3B7FD4;border:4px solid var(--gold);
+    box-shadow:0 4px 0 var(--frame);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .chip.dark{background:var(--frame)}
+  .coin{height:46px;padding:0 14px;border-radius:14px;background:var(--frame);border:4px solid var(--gold);
+    box-shadow:0 4px 0 #150C1E;display:flex;align-items:center;gap:7px;font-size:17px}
+  .coin i{width:20px;height:20px;border-radius:50%;background:var(--gold);border:3px solid var(--gold-dk);display:block}
+  .btn{border:none;font-family:inherit;cursor:pointer;color:#fff;background:var(--play);
+    border:4px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--play-dk);
+    font-size:27px;letter-spacing:3px;padding:12px 42px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--play-dk)}
+  .btn.alt{background:#3B7FD4;box-shadow:0 6px 0 #1E4E8C;font-size:16px;padding:11px 24px;letter-spacing:2px}
+  .btn.alt:active{box-shadow:0 2px 0 #1E4E8C}
+
+  /* ---------- screens ---------- */
+  .screen{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
+    background:linear-gradient(180deg,var(--sky-1),var(--sky-2) 60%,var(--sky-3))}
+  .screen.hide{display:none}
+  #titleArt{position:absolute;left:0;right:0;bottom:150px;top:150px}
+  #titleCast{position:absolute;left:0;right:0;bottom:0;height:210px}
+  .castm{position:absolute;bottom:0}
+  #titleBar{position:absolute;left:0;right:0;bottom:22px;display:flex;align-items:center;
+    justify-content:center;gap:10px;padding:0 14px}
+  #res{justify-content:center;gap:14px;padding:26px;background:rgba(26,12,40,.93)}
+  .stars{font-size:52px;letter-spacing:8px;text-shadow:3px 3px 0 var(--ink)}
+  .rrow{display:flex;justify-content:space-between;width:100%;font-size:15px;
+    border-bottom:2px dashed rgba(255,255,255,.24);padding:7px 2px}
+  .rrow b{font-family:'Arial Black',sans-serif}
+  .mixrow{display:flex;align-items:center;gap:8px;width:100%;font-size:12px}
+  .mixbar{flex:1;height:14px;border:3px solid var(--ink);border-radius:8px;background:rgba(0,0,0,.4);overflow:hidden}
+  .mixbar i{display:block;height:100%}
+  @media (prefers-reduced-motion:reduce){
+    .cloud,.fan{animation:none!important}
+  }
+</style>
+
+<div id="fit"><div id="stage">
+
+  <!-- ================= TITLE ================= -->
+  <div class="screen" id="title">
+    <div id="clouds1"></div>
+    <div id="titleArt"></div>
+    <div id="titleCast"></div>
+    <div id="titleFront"></div>
+    <div id="titleBar">
+      <div class="chip dark">⚙</div>
+      <button class="btn disp" id="playBtn">PLAY</button>
+      <div class="coin"><i></i>0</div>
+      <div class="chip">🏬</div>
+    </div>
+  </div>
+
+  <!-- ================= GAME ================= -->
+  <div id="clouds2"></div>
+  <div id="front">
+    <div class="signband"><span class="disp">GOODBYE WORLD</span></div>
+    <div class="awning"></div>
+    <div class="shopbody">
+      <div class="win l"></div><div class="door"></div><div class="win r"></div>
+      <div class="ground"></div>
+    </div>
+  </div>
+  <div id="crowd"></div>
+  <div id="titans"></div>
+  <div id="lanes"><div id="hitline"></div></div>
+  <div id="hypeglow"></div>
+  <div id="hud">
+    <div class="meterwrap"><div id="meter"></div><b class="disp">CROWD</b></div>
+    <div id="score" class="disp">0</div>
+  </div>
+  <div id="combo" class="disp"></div>
+  <div id="banner" class="disp"></div>
+
+  <!-- ================= RESULTS ================= -->
+  <div class="screen hide" id="res">
+    <div class="disp" style="font-size:30px;text-shadow:3px 3px 0 var(--ink)">SHOW'S OVER!</div>
+    <div class="stars disp" id="rStars">★★★</div>
+    <div style="width:100%">
+      <div class="rrow"><span>Score</span><b id="rScore">0</b></div>
+      <div class="rrow"><span>Demons won over</span><b id="rConv">0</b></div>
+      <div class="rrow"><span>Best combo</span><b id="rCombo">0</b></div>
+      <div class="rrow"><span>Perfect taps</span><b id="rPerf">0</b></div>
+    </div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:7px;margin-top:2px">
+      <div style="font-size:11px;letter-spacing:2px;opacity:.75" class="disp">YOUR MIX</div>
+      <div class="mixrow"><span style="width:52px">SING</span><div class="mixbar"><i id="mx0" style="background:var(--coral)"></i></div></div>
+      <div class="mixrow"><span style="width:52px">DANCE</span><div class="mixbar"><i id="mx1" style="background:var(--grass)"></i></div></div>
+      <div class="mixrow"><span style="width:52px">ACT</span><div class="mixbar"><i id="mx2" style="background:var(--berry)"></i></div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn alt disp" id="againBtn">PLAY AGAIN</button>
+      <button class="btn alt disp" id="homeBtn" style="background:#6A4B9E;box-shadow:0 6px 0 #3B2861">TITLE</button>
+    </div>
+  </div>
+
+</div></div>
+
+<script>
+/* =====================================================================
+   TRIPLE TITANS — playable prototype
+   Vertical slice: 1 song, 3 lanes, tap only. Tests one thing —
+   does "the mix is the score" feel good with real touch latency?
+   ===================================================================== */
+
+/* ---------------- scale the fixed 400x711 stage to any screen -------- */
+const stage = document.getElementById('stage');
+function fit(){
+  const s = Math.min(innerWidth/400, innerHeight/711);
+  stage.style.transform = `scale(${s}) translate(${(innerWidth/s-400)/2}px,${(innerHeight/s-711)/2}px)`;
+}
+addEventListener('resize', fit); fit();
+
+/* ================= MONSTER GENERATOR =================================
+   One parametric builder draws the whole cast: title lineup, the three
+   titans, the falling demons and the converted crowd. Same silhouette
+   language everywhere — thick ink outline, googly eyes, dumb grin.
+   ==================================================================== */
+const INK = '#17101F';
+function monster(o){
+  o = Object.assign({body:'#E8483F',belly:'#F9D9C6',w:100,mouth:'open',eyes:'wide',
+    horns:false,mohawk:null,tux:false,arms:true,tongue:false,tilt:0,dull:false},o);
+  const b = o.dull ? shade(o.body,-.42) : o.body;
+  const bel = o.dull ? shade(o.belly,-.35) : o.belly;
+  const S = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+  let p = '';
+
+  if(o.horns) p += `<path d="M24 20 L16 -2 L38 12 Z" fill="${shade(b,-.25)}" ${S}/>
+                    <path d="M76 20 L84 -2 L62 12 Z" fill="${shade(b,-.25)}" ${S}/>`;
+  if(o.mohawk) p += `<path d="M28 18 L34 -4 L44 14 L50 -10 L58 14 L68 -4 L72 20 Z" fill="${o.mohawk}" ${S}/>`;
+
+  /* arms */
+  if(o.arms) p += `<path d="M14 62 C-1 66 -3 82 8 88" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+                   <path d="M14 62 C-1 66 -3 82 8 88" fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round"/>
+                   <path d="M86 62 C101 66 103 82 92 88" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+                   <path d="M86 62 C101 66 103 82 92 88" fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round"/>`;
+  /* feet */
+  p += `<ellipse cx="34" cy="112" rx="17" ry="10" fill="${shade(b,-.2)}" ${S}/>
+        <ellipse cx="66" cy="112" rx="17" ry="10" fill="${shade(b,-.2)}" ${S}/>`;
+  /* body */
+  p += `<path d="M50 6 C76 6 92 26 92 54 C92 88 77 108 50 108 C23 108 8 88 8 54 C8 26 24 6 50 6 Z"
+          fill="${b}" ${S}/>`;
+  /* belly / shirt */
+  if(o.tux){
+    p += `<path d="M50 44 L30 60 L34 104 L66 104 L70 60 Z" fill="#FBF6EE" ${S}/>
+          <path d="M50 44 L36 56 L50 66 L64 56 Z" fill="${shade(b,-.55)}" ${S}/>
+          <path d="M42 62 L50 68 L58 62 L54 74 L46 74 Z" fill="${o.belly}" ${S}/>`;
+  } else {
+    p += `<ellipse cx="50" cy="76" rx="24" ry="24" fill="${bel}" ${S}/>`;
+  }
+  /* mouth */
+  if(o.mouth==='open'){
+    p += `<path d="M30 40 C30 34 70 34 70 40 C70 66 61 78 50 78 C39 78 30 66 30 40 Z" fill="#7E1B33" ${S}/>
+          <path d="M32 40 L38 50 L44 40 L50 50 L56 40 L62 50 L68 40 Z" fill="#FFF8EE" stroke="none"/>`;
+    if(o.tongue) p += `<ellipse cx="50" cy="70" rx="11" ry="8" fill="#F0688E" stroke="${INK}" stroke-width="3"/>`;
+  } else {
+    p += `<path d="M32 52 C40 66 60 66 68 52" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  /* eyes */
+  const e = o.eyes==='big' ? 15 : 12;
+  p += `<circle cx="35" cy="30" r="${e}" fill="#FFFDF6" ${S}/>
+        <circle cx="66" cy="27" r="${e}" fill="#FFFDF6" ${S}/>
+        <circle cx="37" cy="32" r="${e*.42}" fill="${INK}"/>
+        <circle cx="68" cy="29" r="${e*.42}" fill="${INK}"/>`;
+
+  return `<svg viewBox="-6 -14 112 134" width="${o.w}" style="display:block;overflow:visible;
+    transform:rotate(${o.tilt}deg)">${p}</svg>`;
+}
+function shade(hex,amt){
+  const n = parseInt(hex.slice(1),16);
+  const f = c => Math.max(0,Math.min(255, Math.round(c + (amt<0?c:255-c)*amt)));
+  return '#'+[f(n>>16),f((n>>8)&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+/* the three titans, one per lane */
+const TITANS = [
+  {name:'SING', color:'#E8483F', opt:{body:'#E8483F',belly:'#F2B233',w:120,tux:true,mouth:'open',eyes:'big',tongue:true}},
+  {name:'DANCE',color:'#4FA83E', opt:{body:'#4FA83E',belly:'#DCEFA8',w:118,mouth:'open',horns:true}},
+  {name:'ACT',  color:'#E4529B', opt:{body:'#E4529B',belly:'#FBD7E8',w:116,mouth:'grin',eyes:'big',mohawk:'#7B45B8'}}
+];
+
+/* ================= CLOUDS ============================================ */
+function clouds(host){
+  const el = document.getElementById(host);
+  [[40,86,120,34,26],[210,52,90,26,34],[120,150,70,22,41],[300,116,104,30,29]].forEach(([x,y,w,h,d])=>{
+    const c = document.createElement('div');
+    c.className='cloud';
+    c.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;
+      animation:drift ${d}s linear infinite;animation-delay:-${d*Math.random()}s`;
+    el.appendChild(c);
+  });
+}
+clouds('clouds1'); clouds('clouds2');
+
+/* ================= TITLE SCREEN ART ================================== */
+document.getElementById('titleArt').innerHTML = `
+<svg viewBox="0 0 400 140" width="400" style="position:absolute;top:0">
+  <defs><path id="arc" d="M22 108 Q200 6 378 108"/></defs>
+  ${[[10,'#17101F'],[7,'#FFFFFF'],[0,null]].map(([w,col])=>`
+    <text font-family="Arial Black,sans-serif" font-size="60" letter-spacing="1"
+      ${w?`stroke="${col}" stroke-width="${w*2}" stroke-linejoin="round"`:''}
+      fill="${w? col : 'none'}">
+      <textPath href="#arc" startOffset="50%" text-anchor="middle">TRIPLE TITANS</textPath></text>`).join('')}
+  <text font-family="Arial Black,sans-serif" font-size="60" letter-spacing="1">
+    <textPath href="#arc" startOffset="50%" text-anchor="middle">
+      <tspan fill="#F0682E">TRIPLE</tspan><tspan fill="#FFFFFF"> </tspan><tspan fill="#2E9E3E">TITANS</tspan>
+    </textPath></text>
+</svg>`;
+
+document.getElementById('titleCast').innerHTML = [
+  {x:2,  s:.62,o:{body:'#F2B233',belly:'#FBE3A8',mouth:'open'}},
+  {x:44, s:.72,o:{body:'#E4529B',belly:'#FBD7E8',mouth:'open',eyes:'big',tilt:-5}},
+  {x:96, s:.80,o:{body:'#4FA83E',belly:'#DCEFA8',horns:true,mouth:'open'}},
+  {x:296,s:.78,o:{body:'#4E9C9C',belly:'#BFE3E0',mouth:'open',eyes:'big'}},
+  {x:248,s:.68,o:{body:'#E4529B',belly:'#FBD7E8',mohawk:'#7B45B8',mouth:'open',tilt:6}},
+  {x:196,s:.62,o:{body:'#F0A8C8',belly:'#FBE3EE',mouth:'grin'}},
+  {x:130,s:1.0,o:{body:'#E8483F',belly:'#F2B233',tux:true,mouth:'open',eyes:'big',tongue:true}},
+].map(m=>`<div class="castm" style="left:${m.x}px;transform:scale(${m.s});transform-origin:bottom left">
+  ${monster(Object.assign({w:140},m.o))}</div>`).join('');
+
+document.getElementById('titleFront').innerHTML =
+  document.getElementById('front').innerHTML;
+document.getElementById('titleFront').style.cssText =
+  'position:absolute;left:0;right:0;top:496px;height:215px';
+
+/* ================= AUDIO ENGINE ======================================
+   Everything is synthesized so layers can mute/unmute in real time.
+   Pop, 126 BPM, A major, vi–IV–I–V (F#m D A E).
+   ==================================================================== */
+const BPM = 126, SPB = 60/BPM, BAR = SPB*4, BARS = 48;
+let ctx, master, gDrum, gLead, gBass, gChord, noiseBuf;
+
+function initAudio(){
+  if(ctx) return;
+  ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value=-12; comp.ratio.value=4; comp.connect(ctx.destination);
+  master = ctx.createGain(); master.gain.value=.85; master.connect(comp);
+  const mk = v => { const g=ctx.createGain(); g.gain.value=v; g.connect(master); return g; };
+  gDrum=mk(.9); gLead=mk(.5); gBass=mk(.5); gChord=mk(.5);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+}
+function noiseSrc(){ const s=ctx.createBufferSource(); s.buffer=noiseBuf; s.loop=true; return s; }
+function env(g,t,a,d,peak){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a);
+  g.gain.exponentialRampToValueAtTime(.0001,t+a+d); }
+
+function kick(t){ const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.setValueAtTime(165,t); o.frequency.exponentialRampToValueAtTime(46,t+.11);
+  env(g,t,.002,.3,1); o.connect(g).connect(gDrum); o.start(t); o.stop(t+.34); }
+function clap(t){ for(let i=0;i<3;i++){ const s=noiseSrc(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  f.type='bandpass'; f.frequency.value=1700; f.Q.value=1.1; env(g,t+i*.011,.001,.13,.42);
+  s.connect(f).connect(g).connect(gDrum); s.start(t+i*.011); s.stop(t+.2);} }
+function hat(t,open){ const s=noiseSrc(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  f.type='highpass'; f.frequency.value=7600; env(g,t,.001,open?.14:.032,open?.16:.13);
+  s.connect(f).connect(g).connect(gDrum); s.start(t); s.stop(t+.22); }
+function bass(t,f,dur){ const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.setValueAtTime(1100,t);
+  lp.frequency.exponentialRampToValueAtTime(320,t+dur); env(g,t,.006,dur,.5);
+  o.connect(lp).connect(g).connect(gBass); o.start(t); o.stop(t+dur+.06); }
+function stab(t,freqs,dur){ freqs.forEach((f,i)=>{ const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='sawtooth'; o.frequency.value=f*(i===1?1.004:1); lp.type='lowpass'; lp.frequency.value=2400;
+  env(g,t,.008,dur,.17); o.connect(lp).connect(g).connect(gChord); o.start(t); o.stop(t+dur+.05); }); }
+function lead(t,f,dur){
+  const o=ctx.createOscillator(),o2=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='square'; o2.type='triangle'; o.frequency.value=f; o2.frequency.value=f*2.005;
+  lp.type='lowpass'; lp.frequency.value=3200;
+  const v=ctx.createOscillator(),va=ctx.createGain(); v.frequency.value=5.4; va.gain.value=f*.008;
+  v.connect(va); va.connect(o.frequency); v.start(t); v.stop(t+dur+.1);
+  env(g,t,.012,dur,.3); o.connect(lp); o2.connect(lp); lp.connect(g).connect(gLead);
+  o.start(t); o2.start(t); o.stop(t+dur+.06); o2.stop(t+dur+.06); }
+function pling(t,f,vol){ const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='triangle'; o.frequency.value=f; env(g,t,.003,.32,vol||.3);
+  o.connect(g).connect(master); o.start(t); o.stop(t+.4); }
+function thud(t){ const s=noiseSrc(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  f.type='lowpass'; f.frequency.value=420; env(g,t,.003,.22,.34);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t+.3); }
+
+/* ---------------- the song ---------------- */
+const N = {A2:110,B2:123.47,Cs3:138.59,D3:146.83,E3:164.81,Fs3:185,Gs3:207.65,
+  A3:220,B3:246.94,Cs4:277.18,D4:293.66,E4:329.63,Fs4:369.99,Gs4:415.3,
+  A4:440,B4:493.88,Cs5:554.37,D5:587.33,E5:659.25,Fs5:739.99,A5:880};
+const PROG = [
+  {root:92.5,  chord:[N.A3,N.Cs4,N.Fs4]},   // F#m
+  {root:73.42, chord:[N.A3,N.D4, N.Fs4]},   // D
+  {root:110,   chord:[N.A3,N.Cs4,N.E4 ]},   // A
+  {root:82.41, chord:[N.B3,N.E4, N.Gs4]},   // E
+];
+/* melodies on an 8th grid, 8 slots per bar, 0 = rest */
+const MEL_CHORUS = [
+  [N.Cs5,0,N.Cs5,N.B4,N.A4,0,N.B4,0],
+  [N.A4,0,N.A4,N.B4,N.Cs5,0,0,0],
+  [N.E5,0,N.Cs5,0,N.B4,N.A4,N.B4,0],
+  [N.Cs5,0,N.B4,0,N.A4,0,0,0],
+];
+const MEL_VERSE = [
+  [N.A4,0,0,0,N.Cs5,0,0,0],
+  [N.B4,0,0,0,N.A4,0,0,0],
+  [N.Cs5,0,0,0,N.E5,0,0,0],
+  [N.B4,0,0,0,0,0,0,0],
+];
+/* note charts — one lane at a time keeps it one-thumb readable */
+const CH_VERSE  = ['1..2..3.','1...2...','3..1..2.','1.2.3...'];
+const CH_CHORUS = ['1.2.3.2.','1.2.1.3.','2.3.1.2.','1.1.2.3.'];
+const CH_FINAL  = ['12.3.2.1','1.23.2.3','2.1.3.12','1.2.3.1.'];
+
+/* bar -> section */
+function sectionOf(bar){
+  if(bar<2)  return 'intro';
+  if(bar<10) return 'verse';
+  if(bar<18) return 'chorus';
+  if(bar<22) return 'verse';
+  if(bar<26) return 'free';
+  if(bar<34) return 'chorus';
+  if(bar<46) return 'final';
+  return 'outro';
+}
+
+let events = [], notes = [];
+function buildSong(){
+  events = []; notes = [];
+  for(let bar=0; bar<BARS; bar++){
+    const sec = sectionOf(bar), t0 = bar*BAR, ch = PROG[bar%4];
+    const full = sec!=='intro';
+
+    /* drums — never stop, this is the floor the player can't lose */
+    for(let b=0;b<4;b++){
+      const t=t0+b*SPB;
+      if(b===0||b===2) events.push([t,'kick']);
+      if(b===1||b===3) events.push([t,'clap']);
+      events.push([t,'hat',0]);
+      events.push([t+SPB/2,'hat', (b===3&&sec!=='intro')?1:0]);
+      if(sec==='final'||sec==='chorus') events.push([t+SPB*.75,'hat',0]);
+    }
+    if(sec!=='intro') events.push([t0+SPB*2.75,'kick']);
+
+    /* bass = DANCE layer */
+    if(full){
+      [0,1.5,2,3.5].forEach(b=>events.push([t0+b*SPB,'bass',ch.root,SPB*.42]));
+    }
+    /* chord stabs = ACT layer */
+    if(full){
+      const hits = sec==='verse' ? [0,2] : [0,1.5,2.5,3.5];
+      hits.forEach(b=>events.push([t0+b*SPB,'stab',ch.chord,SPB*.5]));
+    }
+    /* lead = SING layer */
+    if(sec==='verse'||sec==='chorus'||sec==='final'||sec==='outro'){
+      const mel = (sec==='verse'?MEL_VERSE:MEL_CHORUS)[bar%4];
+      mel.forEach((f,i)=>{ if(f) events.push([t0+i*SPB/2,'lead',f,SPB*.45]); });
+    }
+    if(sec==='free'){
+      [0,1,2,3].forEach(b=>events.push([t0+b*SPB,'stab',ch.chord,SPB*.3]));
+    }
+
+    /* gameplay chart */
+    const pat = sec==='verse'?CH_VERSE : (sec==='chorus'?CH_CHORUS : (sec==='final'||sec==='outro'?CH_FINAL:null));
+    if(pat){
+      const row = pat[bar%4];
+      for(let i=0;i<8;i++){
+        const c = row[i];
+        if(c!=='.') notes.push({t:t0+i*SPB/2, lane:+c-1, hit:false, dead:false, el:null});
+      }
+    }
+  }
+  events.sort((a,b)=>a[0]-b[0]);
+  notes.sort((a,b)=>a.t-b.t);
+}
+buildSong();
+const SONG_END = BARS*BAR + 1.2;
+
+/* ================= GAME STATE ======================================= */
+const APPROACH = 1.55;            // seconds a demon is visible
+const W_PERF=.09, W_GREAT=.15, W_GOOD=.22;   // generous — this is for 8-year-olds
+const PENTA = [N.A4,N.B4,N.Cs5,N.E5,N.Fs5,N.A5];
+
+let G = null;
+function newGame(){
+  G = { started:0, evIdx:0, running:false, score:0, combo:0, best:0,
+        crowd:45, hype:0, power:[.5,.5,.5], counts:{perfect:0,great:0,good:0,miss:0},
+        converted:0, fans:0, lastBanner:'', pentaIdx:0 };
+}
+
+/* ---------------- DOM refs ---------------- */
+const lanesEl=document.getElementById('lanes'), titansEl=document.getElementById('titans'),
+      crowdEl=document.getElementById('crowd'), meterEl=document.getElementById('meter'),
+      scoreEl=document.getElementById('score'), comboEl=document.getElementById('combo'),
+      bannerEl=document.getElementById('banner'), hypeEl=document.getElementById('hypeglow');
+const LANE_X=[66.7,200,333.3], HIT_Y=400;
+
+/* build lanes + titans once */
+const laneEls=[], titanEls=[], ringEls=[];
+TITANS.forEach((t,i)=>{
+  const l=document.createElement('div');
+  l.className='lane'; l.style.left=(i*133.33)+'px';
+  l.innerHTML='<div class="col"></div>';
+  lanesEl.appendChild(l); laneEls.push(l);
+
+  const d=document.createElement('div');
+  d.className='titan'; d.style.left=(LANE_X[i]-65)+'px';
+  d.innerHTML=monster(t.opt);
+  titansEl.appendChild(d); titanEls.push(d);
+
+  const r=document.createElement('div');
+  r.className='ring'; r.style.left=LANE_X[i]+'px'; r.style.borderColor=t.color;
+  titansEl.appendChild(r); ringEls.push(r);
+});
+
+/* ================= INPUT ============================================ */
+laneEls.forEach((el,i)=>{
+  el.addEventListener('pointerdown', e=>{ e.preventDefault(); tap(i); }, {passive:false});
+});
+function tap(lane){
+  laneEls[lane].classList.add('lit');
+  setTimeout(()=>laneEls[lane].classList.remove('lit'),90);
+  if(!G || !G.running) return;
+  const now = songTime();
+
+  /* freestyle: four bars where nothing you press is wrong */
+  if(sectionOf(Math.floor(now/BAR))==='free'){
+    pling(ctx.currentTime, PENTA[G.pentaIdx++ % PENTA.length], .34);
+    G.score += 120; G.crowd = Math.min(100, G.crowd+1.1);
+    bounce(lane); popup(lane, HIT_Y-30, '♪', TITANS[lane].color); sparks(lane, HIT_Y, TITANS[lane].color);
+    return;
+  }
+  /* find the closest un-judged note in this lane */
+  let best=null, bd=1e9;
+  for(const n of notes){
+    if(n.lane!==lane || n.hit || n.dead) continue;
+    const d = Math.abs(n.t-now);
+    if(n.t-now > W_GOOD) break;
+    if(d<bd){ bd=d; best=n; }
+  }
+  if(best && bd<=W_GOOD) judge(best, bd);
+  else pling(ctx.currentTime, 180, .07);   // soft whiff, no penalty
+}
+
+function judge(n, d){
+  n.hit = true;
+  const grade = d<=W_PERF?'perfect' : d<=W_GREAT?'great' : 'good';
+  const gain  = {perfect:.10,great:.08,good:.05}[grade];
+  const base  = {perfect:300,great:200,good:100}[grade];
+  const label = {perfect:'PERFECT!',great:'GREAT!',good:'OK!'}[grade];
+  G.counts[grade]++; G.combo++; G.best=Math.max(G.best,G.combo);
+  G.power[n.lane] = Math.min(1, G.power[n.lane]+gain);
+  G.crowd = Math.min(100, G.crowd + {perfect:2.0,great:1.4,good:.9}[grade]);
+  G.score += Math.round(base * (1+Math.min(G.combo,50)/25) * (G.hype>0?2:1));
+  G.converted++;
+
+  pling(ctx.currentTime, grade==='perfect'?N.E5:N.Cs5, .22);
+  bounce(n.lane); popup(n.lane, HIT_Y-34, label, grade==='perfect'?'#FFE27A':'#fff');
+  sparks(n.lane, HIT_Y, TITANS[n.lane].color);
+  convert(n);
+  addFan(n.lane);
+  if(G.crowd>=100 && G.hype<=0) startHype();
+}
+function missNote(n){
+  n.dead = true;
+  G.counts.miss++; G.combo=0;
+  G.power[n.lane] = Math.max(0, G.power[n.lane]-.25);
+  G.crowd = Math.max(0, G.crowd-7);
+  thud(ctx.currentTime);
+  popup(n.lane, HIT_Y-20, 'MISS', '#C9B6D8');
+  if(n.el){ n.el.style.transition='transform .3s, opacity .3s';
+    n.el.style.transform += ' rotate(28deg)'; n.el.style.opacity='0';
+    setTimeout(()=>n.el && n.el.remove(), 320); n.el=null; }
+  removeFan();
+}
+function convert(n){
+  if(!n.el) return;
+  n.el.innerHTML = monster({body:TITANS[n.lane].color, belly:'#FFF3D6', w:96,
+    mouth:'open', eyes:'big', tongue:true});
+  n.el.style.transition='transform .42s ease-out, opacity .42s';
+  const cur=n.el.style.transform;
+  requestAnimationFrame(()=>{ n.el.style.transform = cur+' scale(1.5)'; n.el.style.opacity='0'; });
+  const el=n.el; n.el=null; setTimeout(()=>el.remove(),440);
+}
+
+/* ---------------- feedback bits ---------------- */
+function bounce(l){
+  titanEls[l].classList.remove('hit'); void titanEls[l].offsetWidth; titanEls[l].classList.add('hit');
+  ringEls[l].classList.remove('go');  void ringEls[l].offsetWidth;  ringEls[l].classList.add('go');
+}
+function popup(lane,y,txt,col){
+  const p=document.createElement('div');
+  p.className='pop disp'; p.textContent=txt; p.style.color=col||'#fff';
+  p.style.left=LANE_X[lane]+'px'; p.style.top=y+'px';
+  lanesEl.appendChild(p); setTimeout(()=>p.remove(),640);
+}
+function sparks(lane,y,col){
+  for(let i=0;i<7;i++){
+    const s=document.createElement('div'); s.className='spark';
+    const a=Math.random()*Math.PI*2, r=26+Math.random()*40;
+    s.style.cssText=`left:${LANE_X[lane]}px;top:${y}px;background:${col};
+      --dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-16}px`;
+    lanesEl.appendChild(s); setTimeout(()=>s.remove(),620);
+  }
+}
+function addFan(lane){
+  if(G.fans>=26) return;
+  G.fans++;
+  const f=document.createElement('div'); f.className='fan';
+  f.style.left = (Math.random()*370)+'px';
+  f.style.animationDelay = (-Math.random()).toFixed(2)+'s';
+  f.style.zIndex = Math.floor(Math.random()*5);
+  f.innerHTML = monster({body:TITANS[lane].color, belly:'#FFF3D6', w:40, mouth:'open', arms:false});
+  crowdEl.appendChild(f);
+}
+function removeFan(){
+  const last = crowdEl.lastElementChild;
+  if(last){ last.remove(); G.fans--; }
+}
+function banner(txt,col){
+  bannerEl.textContent=txt; bannerEl.style.color=col||'#fff';
+  bannerEl.classList.remove('go'); void bannerEl.offsetWidth; bannerEl.classList.add('go');
+}
+function startHype(){
+  G.hype = BAR*8;
+  banner('HYPE!','#FFD84A');
+  hypeEl.style.opacity='1';
+}
+
+/* ================= LOOP ============================================= */
+function songTime(){ return ctx.currentTime - G.started; }
+
+function schedule(){
+  const now = songTime();
+  while(G.evIdx<events.length && events[G.evIdx][0] < now+.25){
+    const e = events[G.evIdx++], t = G.started + e[0];
+    if(t < ctx.currentTime) continue;
+    switch(e[1]){
+      case 'kick': kick(t); break;
+      case 'clap': clap(t); break;
+      case 'hat':  hat(t,e[2]); break;
+      case 'bass': bass(t,e[2],e[3]); break;
+      case 'stab': stab(t,e[2],e[3]); break;
+      case 'lead': lead(t,e[2],e[3]); break;
+    }
+  }
+}
+
+let lastSection='';
+function frame(){
+  if(!G || !G.running) return;
+  requestAnimationFrame(frame);
+  const now = songTime();
+  schedule();
+
+  /* section banners */
+  const sec = sectionOf(Math.floor(now/BAR));
+  if(sec!==lastSection){
+    lastSection=sec;
+    if(sec==='chorus') banner('CHORUS!','#7BE86B');
+    if(sec==='free')   banner('FREESTYLE!','#FFD84A');
+    if(sec==='final')  banner('BIG FINISH!','#FF9AD1');
+  }
+
+  /* spawn + move demons */
+  for(const n of notes){
+    if(n.hit||n.dead) continue;
+    const dt = n.t - now;
+    if(dt > APPROACH) break;
+    if(dt < -W_GOOD){ missNote(n); continue; }
+    if(!n.el){
+      const d=document.createElement('div'); d.className='demon';
+      d.innerHTML = monster({body:TITANS[n.lane].color, belly:'#C9B6D8', w:96,
+        horns:true, mouth:'open', eyes:'wide', dull:true,
+        tilt:(Math.random()*16-8)});
+      lanesEl.appendChild(d); n.el=d;
+    }
+    const p = 1 - dt/APPROACH;
+    n.el.style.transform = `translate3d(${LANE_X[n.lane]}px, ${-70 + p*(HIT_Y+70)}px, 0)`;
+  }
+
+  /* hype */
+  if(G.hype>0){
+    G.hype -= 1/60;
+    G.crowd = Math.max(0, G.crowd - 9/60);
+    if(G.hype<=0){ G.hype=0; G.crowd=45; hypeEl.style.opacity='0'; }
+  }
+
+  /* --- THE SIGNATURE MECHANIC: mix follows performance --- */
+  const k = ctx.currentTime;
+  const cur = [gLead,gBass,gChord];
+  for(let i=0;i<3;i++){
+    const p = G.power[i];
+    cur[i].gain.setTargetAtTime(Math.pow(p,1.4)*.62, k, .10);
+    titanEls[i].classList.toggle('flat', p<.18);
+    titanEls[i].style.opacity = (.55 + p*.45).toFixed(2);
+  }
+
+  /* HUD */
+  meterEl.style.width = G.crowd+'%';
+  scoreEl.textContent = G.score.toLocaleString();
+  comboEl.style.opacity = G.combo>=4 ? 1 : 0;
+  comboEl.textContent = G.combo>=4 ? G.combo+' COMBO' : '';
+
+  if(now > SONG_END) finish();
+}
+
+/* ================= FLOW ============================================= */
+function start(){
+  initAudio();
+  if(ctx.state==='suspended') ctx.resume();
+  document.getElementById('title').classList.add('hide');
+  document.getElementById('res').classList.add('hide');
+  crowdEl.innerHTML=''; lanesEl.querySelectorAll('.demon,.pop,.spark').forEach(e=>e.remove());
+  notes.forEach(n=>{ n.hit=false; n.dead=false; n.el=null; });
+  newGame(); lastSection=''; hypeEl.style.opacity='0';
+  gDrum.gain.cancelScheduledValues(ctx.currentTime); gDrum.gain.value=.9;
+  [gLead,gBass,gChord].forEach(g=>{g.gain.cancelScheduledValues(ctx.currentTime);g.gain.value=.2;});
+  G.started = ctx.currentTime + .35;
+  G.running = true;
+  banner('GOODBYE WORLD','#FFE27A');
+  requestAnimationFrame(frame);
+}
+function finish(){
+  G.running=false;
+  [gLead,gBass,gChord,gDrum].forEach(g=>g.gain.setTargetAtTime(0,ctx.currentTime,.4));
+  const total = notes.length;
+  const hits = G.counts.perfect+G.counts.great+G.counts.good;
+  const acc = hits/total;
+  const stars = acc>=.9?3 : acc>=.7?2 : acc>=.45?1 : 0;
+  document.getElementById('rStars').innerHTML =
+    '★'.repeat(stars).padEnd(3,'☆').split('').map((c,i)=>
+      `<span style="color:${c==='★'?'#FFD84A':'#5B4477'}">${c}</span>`).join('');
+  document.getElementById('rScore').textContent = G.score.toLocaleString();
+  document.getElementById('rConv').textContent  = G.converted;
+  document.getElementById('rCombo').textContent = G.best;
+  document.getElementById('rPerf').textContent  = G.counts.perfect;
+  for(let i=0;i<3;i++) document.getElementById('mx'+i).style.width = Math.round(G.power[i]*100)+'%';
+  document.getElementById('res').classList.remove('hide');
+}
+
+document.getElementById('playBtn').onclick = start;
+document.getElementById('againBtn').onclick = start;
+document.getElementById('homeBtn').onclick = ()=>{
+  document.getElementById('res').classList.add('hide');
+  document.getElementById('title').classList.remove('hide');
+};
+/* keyboard for desktop testing */
+addEventListener('keydown', e=>{
+  const i = {'a':0,'s':1,'d':2,'ArrowLeft':0,'ArrowDown':1,'ArrowRight':2}[e.key];
+  if(i!==undefined && !e.repeat) tap(i);
+});
+</script>
