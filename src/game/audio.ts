@@ -43,8 +43,23 @@ export class AudioEngine {
     return this.ctx.currentTime;
   }
 
+  /**
+   * iOS Safari puts the context into 'interrupted' (not just 'suspended') after
+   * backgrounding, a phone call, Siri, or a Control Center audio-route change —
+   * a WebKit-only state that silently never resumes if you only check 'suspended'.
+   */
   resume(): void {
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume();
+  }
+
+  /** Unlocks the context on iOS Safari by starting a real (silent) buffer source
+   *  synchronously inside a user gesture — resume() alone isn't always enough. */
+  unlock(): void {
+    const buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.ctx.destination);
+    src.start(0);
   }
 
   private noiseSrc(): AudioBufferSourceNode {

@@ -33,6 +33,14 @@ export function Game() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') gameRef.current?.resumeAudio();
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
   function handlePlay() {
     setScreen('playing');
     gameRef.current?.start();

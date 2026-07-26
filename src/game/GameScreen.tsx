@@ -7,6 +7,7 @@ import { GameEngine, LANE_X, type GameResults } from './engine';
 export interface GameScreenHandle {
   start: () => void;
   tap: (lane: number) => void;
+  resumeAudio: () => void;
 }
 
 interface GameScreenProps {
@@ -51,6 +52,7 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
     () => ({
       start: () => engineRef.current?.start(),
       tap: (lane: number) => engineRef.current?.tap(lane),
+      resumeAudio: () => engineRef.current?.resumeAudio(),
     }),
     [],
   );
