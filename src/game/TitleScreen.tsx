@@ -1,6 +1,7 @@
 import { monster, type MonsterOptions } from './monster';
 import { Clouds } from './Clouds';
 import { StoreFront } from './StoreFront';
+import { PressButton } from './PressButton';
 
 interface CastMember {
   x: number;
@@ -79,9 +80,9 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
 
       <div className="absolute left-0 right-0 flex items-center justify-center gap-2.5 px-3.5" style={{ bottom: 22 }}>
         <div className="chip dark">⚙</div>
-        <button className="btn disp" onClick={onPlay}>
+        <PressButton className="btn disp" onPress={onPlay}>
           PLAY
-        </button>
+        </PressButton>
         <div className="coin">
           <i />
           0

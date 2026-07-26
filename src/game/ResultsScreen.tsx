@@ -1,4 +1,5 @@
 import type { GameResults } from './engine';
+import { PressButton } from './PressButton';
 
 interface ResultsScreenProps {
   results: GameResults;
@@ -55,12 +56,12 @@ export function ResultsScreen({ results, onPlayAgain, onHome }: ResultsScreenPro
         ))}
       </div>
       <div className="flex gap-2.5 mt-1.5">
-        <button className="btn alt disp" onClick={onPlayAgain}>
+        <PressButton className="btn alt disp" onPress={onPlayAgain}>
           PLAY AGAIN
-        </button>
-        <button className="btn alt disp" style={{ background: '#6A4B9E', boxShadow: '0 6px 0 #3B2861' }} onClick={onHome}>
+        </PressButton>
+        <PressButton className="btn alt disp" style={{ background: '#6A4B9E', boxShadow: '0 6px 0 #3B2861' }} onPress={onHome}>
           TITLE
-        </button>
+        </PressButton>
       </div>
     </div>
   );

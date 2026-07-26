@@ -174,6 +174,9 @@ body,
   bottom: 0;
   width: 133.33px;
   cursor: pointer;
+  /* `touch-action` is not inherited, so the global rule on <html> does not
+     cover the lanes; without this iOS may treat a tap as a pan gesture. */
+  touch-action: none;
 }
 .lane .col {
   position: absolute;
@@ -184,10 +187,12 @@ body,
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.07);
   border: 2px solid rgba(255, 255, 255, 0.13);
-  transition: background 0.09s;
+  transition: background 0.09s, border-color 0.09s, transform 0.09s;
 }
 .lane.lit .col {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.9);
+  transform: scale(0.97);
 }
 #hitline {
   position: absolute;
@@ -440,8 +445,13 @@ body,
   letter-spacing: 3px;
   padding: 12px 42px;
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  /* keeps iOS from swallowing the tap as a double-tap-to-zoom gesture */
+  touch-action: manipulation;
+  transition: transform 0.04s, box-shadow 0.04s;
 }
-.btn:active {
+/* `.pressed` is driven from React — iOS Safari won't apply `:active` on touch. */
+.btn:active,
+.btn.pressed {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--play-dk);
 }
@@ -452,7 +462,8 @@ body,
   padding: 11px 24px;
   letter-spacing: 2px;
 }
-.btn.alt:active {
+.btn.alt:active,
+.btn.alt.pressed {
   box-shadow: 0 2px 0 #1e4e8c;
 }
 

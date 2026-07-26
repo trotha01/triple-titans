@@ -98,7 +98,15 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
             }}
             className="lane"
             style={{ left: i * 133.33 }}
+            /* iOS Safari is unreliable about delivering pointerdown to plain
+               divs; touchstart always lands. Pointer events are restricted to
+               mouse/pen so the two paths can never double-fire on one tap. */
+            onTouchStart={(e) => {
+              e.preventDefault();
+              engineRef.current?.tap(i);
+            }}
             onPointerDown={(e) => {
+              if (e.pointerType === 'touch') return;
               e.preventDefault();
               engineRef.current?.tap(i);
             }}
@@ -122,7 +130,7 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
 
       <div
         id="combo"
-        className="disp absolute left-0 right-0 z-[5] text-center text-2xl"
+        className="disp absolute left-0 right-0 z-[5] text-center text-2xl pointer-events-none"
         style={{ top: 70, opacity: 0 }}
         ref={comboRef}
       />
