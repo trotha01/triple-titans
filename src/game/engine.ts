@@ -97,6 +97,7 @@ export class GameEngine {
     setTimeout(() => laneEl.classList.remove('lit'), 90);
     if (!this.G.running || !this.audio) return;
     const audio = this.audio;
+    if (audio.ctx.state !== 'running') audio.resume();
     const G = this.G;
     const now = this.songTime();
 
@@ -374,6 +375,7 @@ export class GameEngine {
   start(): void {
     if (!this.audio) this.audio = new AudioEngine();
     const audio = this.audio;
+    audio.unlock();
     audio.resume();
 
     this.dom.crowd.innerHTML = '';
@@ -415,6 +417,12 @@ export class GameEngine {
       perfect: G.counts.perfect,
       mix: [Math.round(G.power[0] * 100), Math.round(G.power[1] * 100), Math.round(G.power[2] * 100)],
     });
+  }
+
+  /** Called when the tab/page regains visibility — iOS Safari can silently
+   *  re-suspend (or 'interrupt') the AudioContext at any point, not just at launch. */
+  resumeAudio(): void {
+    this.audio?.resume();
   }
 
   dispose(): void {

@@ -3,6 +3,11 @@
    real time. Pop, 126 BPM, A major, vi–IV–I–V (F#m D A E).
    ===================================================================== */
 
+/** iOS 16.4+ exposes navigator.audioSession; not yet in lib.dom.d.ts. */
+interface AudioSessionCapableNavigator extends Navigator {
+  audioSession?: { type: string };
+}
+
 export class AudioEngine {
   readonly ctx: AudioContext;
   readonly master: GainNode;
@@ -13,6 +18,12 @@ export class AudioEngine {
   private readonly noiseBuf: AudioBuffer;
 
   constructor() {
+    /* On iOS the physical ring/silent switch mutes Web Audio under the default
+       'auto' session. 'playback' opts into media behaviour so the game is
+       audible with the switch flipped to silent. */
+    const nav = navigator as AudioSessionCapableNavigator;
+    if (nav.audioSession) nav.audioSession.type = 'playback';
+
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     this.ctx = new Ctx();
     const comp = this.ctx.createDynamicsCompressor();
@@ -43,8 +54,23 @@ export class AudioEngine {
     return this.ctx.currentTime;
   }
 
+  /**
+   * iOS Safari puts the context into 'interrupted' (not just 'suspended') after
+   * backgrounding, a phone call, Siri, or a Control Center audio-route change —
+   * a WebKit-only state that silently never resumes if you only check 'suspended'.
+   */
   resume(): void {
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume();
+  }
+
+  /** Unlocks the context on iOS Safari by starting a real (silent) buffer source
+   *  synchronously inside a user gesture — resume() alone isn't always enough. */
+  unlock(): void {
+    const buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.ctx.destination);
+    src.start(0);
   }
 
   private noiseSrc(): AudioBufferSourceNode {
