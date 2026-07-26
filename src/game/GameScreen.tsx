@@ -25,8 +25,15 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
   const laneEls = useRef<(HTMLDivElement | null)[]>([]);
   const titanEls = useRef<(HTMLDivElement | null)[]>([]);
   const ringEls = useRef<(HTMLDivElement | null)[]>([]);
+  const padEls = useRef<(HTMLDivElement | null)[]>([]);
 
   const engineRef = useRef<GameEngine | null>(null);
+
+  /* Press feedback is toggled straight on the node rather than through state:
+     this fires on every beat, and re-rendering the board to move a pad 5px
+     would be wasted work. */
+  const press = (i: number) => padEls.current[i]?.classList.add('pressed');
+  const release = (i: number) => padEls.current[i]?.classList.remove('pressed');
 
   useEffect(() => {
     const dom = {
@@ -64,17 +71,46 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
 
       <div className="absolute left-0 bottom-0" style={{ width: 400, height: 64 }} ref={crowdRef} />
 
-      <div className="absolute left-0" style={{ top: 352, width: 400, height: 160, pointerEvents: 'none' }}>
+      <div className="absolute left-0" style={{ top: 352, width: 400, height: 160 }}>
         {TITANS.map((t, i) => (
           <div
             key={t.name}
             ref={(el) => {
-              titanEls.current[i] = el;
+              padEls.current[i] = el;
             }}
-            className="titan"
+            className="titanpad"
             style={{ left: LANE_X[i] - 65 }}
-            dangerouslySetInnerHTML={{ __html: monster(t.opt) }}
-          />
+            aria-label={`Tap ${t.name}`}
+            /* The titans are the play buttons. Touch goes through touchstart
+               (iOS drops pointerdown on plain divs); pointer events cover
+               mouse/pen only, so one tap can never fire both paths. */
+            onTouchStart={(e) => {
+              e.preventDefault();
+              press(i);
+              engineRef.current?.tap(i);
+            }}
+            onTouchEnd={() => release(i)}
+            onTouchCancel={() => release(i)}
+            onPointerDown={(e) => {
+              if (e.pointerType === 'touch') return;
+              e.preventDefault();
+              press(i);
+              engineRef.current?.tap(i);
+            }}
+            onPointerUp={(e) => {
+              if (e.pointerType === 'touch') return;
+              release(i);
+            }}
+            onPointerLeave={() => release(i)}
+          >
+            <div
+              ref={(el) => {
+                titanEls.current[i] = el;
+              }}
+              className="titan"
+              dangerouslySetInnerHTML={{ __html: monster(t.opt) }}
+            />
+          </div>
         ))}
         {TITANS.map((t, i) => (
           <div
@@ -88,7 +124,9 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
         ))}
       </div>
 
-      <div className="absolute left-0" style={{ top: 58, width: 400, height: 452 }} ref={lanesRef}>
+      {/* Purely visual now — the titan pads below take all input, so this must
+          not intercept taps aimed at them. */}
+      <div className="absolute left-0 pointer-events-none" style={{ top: 58, width: 400, height: 452 }} ref={lanesRef}>
         <div id="hitline" />
         {TITANS.map((_, i) => (
           <div
@@ -98,18 +136,6 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
             }}
             className="lane"
             style={{ left: i * 133.33 }}
-            /* iOS Safari is unreliable about delivering pointerdown to plain
-               divs; touchstart always lands. Pointer events are restricted to
-               mouse/pen so the two paths can never double-fire on one tap. */
-            onTouchStart={(e) => {
-              e.preventDefault();
-              engineRef.current?.tap(i);
-            }}
-            onPointerDown={(e) => {
-              if (e.pointerType === 'touch') return;
-              e.preventDefault();
-              engineRef.current?.tap(i);
-            }}
           >
             <div className="col" />
           </div>
