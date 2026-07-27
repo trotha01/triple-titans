@@ -1,5 +1,6 @@
-import { AudioEngine, N, PENTA } from './audio';
-import { monster, TITANS } from './monster';
+import { AudioEngine, N, PENTA } from '../../shared/audio';
+import { monster } from '../../shared/monster';
+import { TITANS } from './titans';
 import { BAR, SONG_END, buildSong, sectionOf, type Note, type Song } from './song';
 
 export const LANE_X = [66.7, 200, 333.3];

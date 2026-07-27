@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { monster, TITANS } from './monster';
+import { monster } from '../../shared/monster';
+import { TITANS } from './titans';
 import { StoreFront } from './StoreFront';
-import { Clouds } from './Clouds';
+import { Clouds } from '../../shared/Clouds';
 import { GameEngine, LANE_X, type GameResults } from './engine';
 
 const LANES_TOP = 58; // clears the HUD

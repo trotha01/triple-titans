@@ -1,7 +1,7 @@
-import { monster, type MonsterOptions } from './monster';
-import { Clouds } from './Clouds';
+import { monster, type MonsterOptions } from '../../shared/monster';
+import { Clouds } from '../../shared/Clouds';
 import { StoreFront } from './StoreFront';
-import { PressButton } from './PressButton';
+import { PressButton } from '../../shared/PressButton';
 
 interface CastMember {
   x: number;
@@ -27,9 +27,10 @@ const TITLE_LAYERS: [number, string | null][] = [
 
 interface TitleScreenProps {
   onPlay: () => void;
+  onHome: () => void;
 }
 
-export function TitleScreen({ onPlay }: TitleScreenProps) {
+export function TitleScreen({ onPlay, onHome }: TitleScreenProps) {
   return (
     <div className="screen absolute inset-0 z-20 flex flex-col items-center">
       <Clouds />
@@ -87,7 +88,9 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
           <i />
           0
         </div>
-        <div className="chip">🏬</div>
+        <PressButton className="chip" onPress={onHome}>
+          🏬
+        </PressButton>
       </div>
     </div>
   );

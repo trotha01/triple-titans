@@ -1,5 +1,5 @@
 import type { GameResults } from './engine';
-import { PressButton } from './PressButton';
+import { PressButton } from '../../shared/PressButton';
 
 interface ResultsScreenProps {
   results: GameResults;

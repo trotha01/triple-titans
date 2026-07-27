@@ -1,0 +1,127 @@
+/* ================= ARCADE HOME ======================================
+   The picker lives in the same 400x711 stage as the games, so the
+   scroll-locked globals in index.css stay exactly as they are.
+   ==================================================================== */
+
+.h-sky {
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 58%, var(--sky-3));
+}
+
+.h-kicker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 96px;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 12px;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.h-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 132px;
+  padding: 0 14px 0 10px;
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+  background: rgba(23, 16, 31, 0.42);
+  box-shadow: 0 7px 0 var(--frame);
+  color: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: transform 0.05s, box-shadow 0.05s;
+}
+.h-card:active,
+.h-card.pressed {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--frame);
+}
+
+/* the cast peeks out of the bottom of its card, as if standing behind it */
+.h-cardart {
+  position: relative;
+  flex: none;
+  width: 176px;
+  height: 100%;
+}
+.h-art {
+  position: absolute;
+  bottom: -12px;
+}
+
+.h-cardtext {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.h-cardtext b {
+  font-size: 17px;
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.h-cardtext i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.85;
+  line-height: 1.3;
+}
+.h-cardtext em {
+  align-self: flex-start;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: var(--gold);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.h-soon {
+  height: 74px;
+  justify-content: center;
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: default;
+}
+.h-soon .h-cardtext {
+  align-items: center;
+}
+
+.h-street {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  height: 110px;
+}
+.h-loiter {
+  position: absolute;
+  bottom: 0;
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+.h-pave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  background: #b9a7c9;
+  border-top: 5px solid var(--ink);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 56px,
+    rgba(23, 16, 31, 0.18) 56px 60px
+  );
+}

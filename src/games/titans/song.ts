@@ -1,4 +1,4 @@
-import { N } from './audio';
+import { N } from '../../shared/audio';
 
 export const BPM = 126;
 export const SPB = 60 / BPM;

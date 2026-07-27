@@ -23,24 +23,31 @@
   --frame: #2a1a3a;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
+/* The reset lives in @layer base on purpose. Unlayered rules outrank every
+   cascade layer, so a bare `* { padding: 0 }` silently beats Tailwind's
+   padding and margin utilities — `p-6`, `px-2.5` and friends would do
+   nothing at all. In the base layer the reset still wins over the browser
+   defaults but loses to utilities, which is what it is for. */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-html,
-body,
-#root {
-  height: 100%;
-  overflow: hidden;
-  background: #0e0716;
-  font-family: 'Trebuchet MS', Verdana, sans-serif;
-  color: #fff;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background: #0e0716;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
 }
 
 .disp {

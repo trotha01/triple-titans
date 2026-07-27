@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GameScreen, type GameScreenHandle } from './GameScreen';
 import { TitleScreen } from './TitleScreen';
 import { ResultsScreen } from './ResultsScreen';
-import { useStageFit } from './useStageFit';
+import { useStageFit } from '../../shared/useStageFit';
 import type { GameResults } from './engine';
 
 type Screen = 'title' | 'playing' | 'results';
@@ -16,7 +16,11 @@ const KEY_LANE: Record<string, number> = {
   ArrowRight: 2,
 };
 
-export function Game() {
+interface GameProps {
+  onHome: () => void;
+}
+
+export function Game({ onHome }: GameProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<GameScreenHandle>(null);
   const [screen, setScreen] = useState<Screen>('title');
@@ -63,7 +67,7 @@ export function Game() {
         style={{ width: 400, height: 711, transformOrigin: 'top left' }}
       >
         <GameScreen ref={gameRef} onFinish={handleFinish} />
-        {screen === 'title' && <TitleScreen onPlay={handlePlay} />}
+        {screen === 'title' && <TitleScreen onPlay={handlePlay} onHome={onHome} />}
         {screen === 'results' && results && (
           <ResultsScreen results={results} onPlayAgain={handlePlay} onHome={handleHome} />
         )}
