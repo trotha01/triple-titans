@@ -3,6 +3,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 interface PressButtonProps {
   className?: string;
   style?: CSSProperties;
+  /** for buttons whose label is a bare glyph */
+  label?: string;
   onPress: () => void;
   children: ReactNode;
 }
@@ -18,13 +20,14 @@ interface PressButtonProps {
  * synthetic click that would otherwise double-fire); mouse/pen go through the
  * pointer path.
  */
-export function PressButton({ className = '', style, onPress, children }: PressButtonProps) {
+export function PressButton({ className = '', style, label, onPress, children }: PressButtonProps) {
   const [pressed, setPressed] = useState(false);
 
   return (
     <button
       className={`${className} ${pressed ? 'pressed' : ''}`}
       style={style}
+      aria-label={label}
       onTouchStart={() => setPressed(true)}
       onTouchEnd={(e) => {
         e.preventDefault();

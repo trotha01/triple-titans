@@ -66,7 +66,7 @@ export function Game({ onHome }: GameProps) {
         className="absolute top-0 left-0 overflow-hidden bg-gradient-to-b from-[var(--sky-1)] via-[var(--sky-2)] to-[var(--sky-3)]"
         style={{ width: 400, height: 711, transformOrigin: 'top left' }}
       >
-        <GameScreen ref={gameRef} onFinish={handleFinish} />
+        <GameScreen ref={gameRef} onFinish={handleFinish} onStop={handleHome} />
         {screen === 'title' && <TitleScreen onPlay={handlePlay} onHome={onHome} />}
         {screen === 'results' && results && (
           <ResultsScreen results={results} onPlayAgain={handlePlay} onHome={handleHome} />

@@ -420,6 +420,24 @@ export class GameEngine {
     });
   }
 
+  /**
+   * Quits the run early. Same teardown as finish() — loop halted, every layer
+   * faded out — but no results, because the player chose to walk away rather
+   * than reach the end of the song.
+   */
+  stop(): void {
+    if (!this.G.running) return;
+    this.G.running = false;
+    cancelAnimationFrame(this.rafId);
+    const audio = this.audio;
+    if (audio) {
+      [audio.gLead, audio.gBass, audio.gChord, audio.gDrum].forEach((g) =>
+        g.gain.setTargetAtTime(0, audio.currentTime, 0.25),
+      );
+    }
+    this.dom.hype.style.opacity = '0';
+  }
+
   /** Called when the tab/page regains visibility — iOS Safari can silently
    *  re-suspend (or 'interrupt') the AudioContext at any point, not just at launch. */
   resumeAudio(): void {

@@ -373,6 +373,32 @@
   letter-spacing: 2px;
   text-shadow: 1px 1px 0 var(--ink);
 }
+/* Quit-the-run button, sitting in the HUD row beside the crowd meter. */
+.stopbtn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--frame);
+  border: 3px solid var(--gold);
+  box-shadow: 0 3px 0 #150c1e;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.04s, box-shadow 0.04s;
+}
+.stopbtn:active,
+.stopbtn.pressed {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #150c1e;
+}
+
 #score {
   font-size: 19px;
   text-shadow: 2px 2px 0 var(--ink);

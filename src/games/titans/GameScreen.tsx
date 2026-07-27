@@ -3,6 +3,7 @@ import { monster } from '../../shared/monster';
 import { TITANS } from './titans';
 import { StoreFront } from './StoreFront';
 import { Clouds } from '../../shared/Clouds';
+import { PressButton } from '../../shared/PressButton';
 import { GameEngine, LANE_X, type GameResults } from './engine';
 
 const LANES_TOP = 58; // clears the HUD
@@ -20,9 +21,11 @@ export interface GameScreenHandle {
 
 interface GameScreenProps {
   onFinish: (results: GameResults) => void;
+  /** the player quitting the run from the HUD */
+  onStop: () => void;
 }
 
-export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function GameScreen({ onFinish }, ref) {
+export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function GameScreen({ onFinish, onStop }, ref) {
   const lanesRef = useRef<HTMLDivElement>(null);
   const crowdRef = useRef<HTMLDivElement>(null);
   const meterRef = useRef<HTMLDivElement>(null);
@@ -153,6 +156,16 @@ export const GameScreen = forwardRef<GameScreenHandle, GameScreenProps>(function
       <div id="hypeglow" className="absolute inset-0 z-[4] pointer-events-none" ref={hypeRef} style={{ opacity: 0 }} />
 
       <div className="absolute left-0 top-0 z-[6] flex items-center gap-2 px-2.5 py-2" style={{ width: 400, height: 58 }}>
+        <PressButton
+          className="stopbtn disp"
+          label="Stop playing and return to the title screen"
+          onPress={() => {
+            engineRef.current?.stop();
+            onStop();
+          }}
+        >
+          ■
+        </PressButton>
         <div className="meterwrap">
           <div id="meter" ref={meterRef} />
           <b className="disp">CROWD</b>
