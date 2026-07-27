@@ -19,11 +19,19 @@ const CAST: CastMember[] = [
   { x: 130, s: 1.0, o: { body: '#E8483F', belly: '#F2B233', tux: true, mouth: 'open', eyes: 'big', tongue: true } },
 ];
 
+/* Outline passes, painted widest-first under the two-tone fill. */
 const TITLE_LAYERS: [number, string | null][] = [
-  [10, '#17101F'],
-  [7, '#FFFFFF'],
+  [8, '#17101F'],
+  [5.5, '#FFFFFF'],
   [0, null],
 ];
+
+/* The wordmark is flowed along this arc, and a textPath silently drops
+   whatever runs past the end of its path — which is what was clipping
+   "TRIPLE TITANS" down to "IPLE TITA". The arc now spans nearly the full
+   400px stage, and the type is sized to the length it actually has. */
+const ARC = 'M10 124 Q200 32 390 124';
+const TITLE_SIZE = 42;
 
 interface TitleScreenProps {
   onPlay: () => void;
@@ -38,13 +46,13 @@ export function TitleScreen({ onPlay, onHome }: TitleScreenProps) {
       <div className="absolute left-0 right-0" style={{ bottom: 150, top: 150 }}>
         <svg viewBox="0 0 400 140" width={400} className="absolute top-0">
           <defs>
-            <path id="arc" d="M22 108 Q200 6 378 108" />
+            <path id="arc" d={ARC} />
           </defs>
           {TITLE_LAYERS.map(([w, col], i) => (
             <text
               key={i}
               fontFamily="Arial Black,sans-serif"
-              fontSize={60}
+              fontSize={TITLE_SIZE}
               letterSpacing={1}
               stroke={w ? col ?? undefined : undefined}
               strokeWidth={w ? w * 2 : undefined}
@@ -56,7 +64,7 @@ export function TitleScreen({ onPlay, onHome }: TitleScreenProps) {
               </textPath>
             </text>
           ))}
-          <text fontFamily="Arial Black,sans-serif" fontSize={60} letterSpacing={1}>
+          <text fontFamily="Arial Black,sans-serif" fontSize={TITLE_SIZE} letterSpacing={1}>
             <textPath href="#arc" startOffset="50%" textAnchor="middle">
               <tspan fill="#F0682E">TRIPLE</tspan>
               <tspan fill="#FFFFFF"> </tspan>
