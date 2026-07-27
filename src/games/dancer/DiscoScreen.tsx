@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Clouds } from '../../shared/Clouds';
+import { PressButton } from '../../shared/PressButton';
 import { Street } from './Street';
 import { DiscoEngine, type DiscoResults } from './engine';
 import { useSwipe } from './useSwipe';
@@ -11,10 +12,12 @@ export interface DiscoScreenHandle {
 
 interface DiscoScreenProps {
   onFinish: (results: DiscoResults) => void;
+  /** the player quitting the run from the HUD */
+  onStop: () => void;
 }
 
 export const DiscoScreen = forwardRef<DiscoScreenHandle, DiscoScreenProps>(function DiscoScreen(
-  { onFinish },
+  { onFinish, onStop },
   ref,
 ) {
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -72,10 +75,23 @@ export const DiscoScreen = forwardRef<DiscoScreenHandle, DiscoScreenProps>(funct
       <div className="d-dancer" ref={dancerRef} />
       <div className="d-danger" ref={dangerRef} />
 
+      {/* Above the swipe sheet (z-8), but transparent to pointers except for
+          the stop button itself — otherwise the HUD would eat every swipe
+          that happened to start in the top strip. */}
       <div
-        className="absolute left-0 top-0 z-[6] flex items-center gap-2 px-2.5 py-2"
+        className="absolute left-0 top-0 z-[9] flex items-center gap-2 px-2.5 py-2 pointer-events-none"
         style={{ width: 400, height: 58 }}
       >
+        <PressButton
+          className="stopbtn disp pointer-events-auto"
+          label="Stop playing and return to the title screen"
+          onPress={() => {
+            engineRef.current?.stop();
+            onStop();
+          }}
+        >
+          ■
+        </PressButton>
         <div className="meterwrap">
           <div id="meter" ref={meterRef} style={{ width: '0%' }} />
           <b className="disp">STREET</b>

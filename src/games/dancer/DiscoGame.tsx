@@ -50,7 +50,7 @@ export function DiscoGame({ onHome }: DiscoGameProps) {
           background: 'linear-gradient(180deg,#2A1A3A,#6D3A9E 52%,#C76FAE)',
         }}
       >
-        <DiscoScreen ref={gameRef} onFinish={handleFinish} />
+        <DiscoScreen ref={gameRef} onFinish={handleFinish} onStop={() => setScreen('title')} />
         {screen === 'title' && <DiscoTitle onPlay={handlePlay} onHome={onHome} />}
         {screen === 'results' && results && (
           <DiscoResults

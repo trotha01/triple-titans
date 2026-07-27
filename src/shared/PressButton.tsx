@@ -32,6 +32,15 @@ export function PressButton({ className = '', style, label, onPress, children }:
       onTouchEnd={(e) => {
         e.preventDefault();
         setPressed(false);
+        /* Only fire if the finger came up on the button. Dragging off and
+           releasing should cancel — which also means a swipe that merely
+           started on a button (Demon Disco reads swipes anywhere on screen)
+           never triggers it. */
+        const t = e.changedTouches[0];
+        if (t) {
+          const r = e.currentTarget.getBoundingClientRect();
+          if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) return;
+        }
         onPress();
       }}
       onTouchCancel={() => setPressed(false)}

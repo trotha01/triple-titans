@@ -416,6 +416,26 @@ export class DiscoEngine {
     });
   }
 
+  /**
+   * Quits the run early. Same teardown as finish() — loop halted, every layer
+   * faded out — but no results, because the player chose to walk away rather
+   * than run the street to its end.
+   */
+  stop(): void {
+    if (!this.G.running) return;
+    this.G.running = false;
+    cancelAnimationFrame(this.rafId);
+    clearTimeout(this.poseTimer);
+    this.setPose('idle');
+    const audio = this.audio;
+    if (audio) {
+      [audio.gLead, audio.gBass, audio.gChord, audio.gDrum].forEach((g) =>
+        g.gain.setTargetAtTime(0, audio.currentTime, 0.25),
+      );
+    }
+    this.dom.danger.style.opacity = '0';
+  }
+
   resumeAudio(): void {
     this.audio?.resume();
   }
